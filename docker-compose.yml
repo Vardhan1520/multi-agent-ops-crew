@@ -28,8 +28,15 @@ services:
 
   backend:
     build: ./backend
-    env_file: .env
     environment: &backend-env
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-ops-crew@localhost}
       DATABASE_URL: postgresql+psycopg2://ops:ops@postgres:5432/opscrew
       REDIS_URL: redis://redis:6379/0
       TASK_RUNNER: celery
@@ -45,7 +52,6 @@ services:
   worker:
     build: ./backend
     command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=4
-    env_file: .env
     environment: *backend-env
     depends_on:
       postgres: { condition: service_healthy }
